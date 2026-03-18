@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Sentinet</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;500;700&display=swap');
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: #060610;
+      color: #fff;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+      -webkit-app-region: drag;
+    }
+
+    /* Animated grid background */
+    .grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(106,255,207,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(106,255,207,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: gridMove 8s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes gridMove {
+      0%   { transform: translateY(0); }
+      100% { transform: translateY(40px); }
+    }
+
+    /* Glow orb */
+    .orb {
+      position: fixed;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(106,255,207,0.08) 0%, transparent 70%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: pulse 4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: translate(-50%, -50%) scale(1);   opacity: 0.6; }
+      50%      { transform: translate(-50%, -50%) scale(1.2); opacity: 1;   }
+    }
+
+    /* Close button */
+    .close-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 28px;
+      height: 28px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px;
+      color: #666;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-app-region: no-drag;
+      transition: all 0.2s;
+    }
+    .close-btn:hover { background: rgba(192,57,43,0.3); color: #fff; border-color: #C0392B; }
+
+    /* Main content */
+    .content {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* Shield icon */
+    .shield-wrap {
+      position: relative;
+      margin-bottom: 28px;
+      animation: floatShield 3s ease-in-out infinite;
+    }
+    @keyframes floatShield {
+      0%,100% { transform: translateY(0px); }
+      50%      { transform: translateY(-8px); }
+    }
+    .shield-svg {
+      width: 90px;
+      height: 90px;
+      filter: drop-shadow(0 0 20px rgba(106,255,207,0.5));
+    }
+    .shield-ring {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 1px solid rgba(106,255,207,0.2);
+      animation: ringPulse 2s ease-in-out infinite;
+    }
+    .shield-ring2 {
+      position: absolute;
+      inset: -24px;
+      border-radius: 50%;
+      border: 1px solid rgba(106,255,207,0.1);
+      animation: ringPulse 2s ease-in-out infinite 0.4s;
+    }
+    @keyframes ringPulse {
+      0%,100% { opacity: 0.5; transform: scale(1);    }
+      50%      { opacity: 1;   transform: scale(1.05); }
+    }
+
+    /* Logo text */
+    .logo {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 42px;
+      letter-spacing: 12px;
+      color: #6AFFCF;
+      text-shadow: 0 0 30px rgba(106,255,207,0.4);
+      margin-bottom: 8px;
+    }
+    .tagline {
+      font-size: 13px;
+      letter-spacing: 4px;
+      color: #4a9e85;
+      text-transform: uppercase;
+      margin-bottom: 48px;
+      font-weight: 300;
+    }
+
+    /* Status checklist */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 44px;
+      width: 280px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: #888;
+      letter-spacing: 1px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateX(-10px);
+      transition: all 0.4s ease;
+    }
+    .check-item.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .check-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2a2a3e;
+      border: 1px solid #3a3a5e;
+      flex-shrink: 0;
+      transition: all 0.3s;
+    }
+    .check-dot.ready {
+      background: #6AFFCF;
+      border-color: #6AFFCF;
+      box-shadow: 0 0 8px rgba(106,255,207,0.6);
+    }
+    .check-item.visible { color: #ccc; }
+
+    /* START button */
+    .start-btn {
+      -webkit-app-region: no-drag;
+      position: relative;
+      width: 220px;
+      height: 56px;
+      background: transparent;
+      border: 1.5px solid #6AFFCF;
+      border-radius: 6px;
+      color: #6AFFCF;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 16px;
+      letter-spacing: 6px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: all 0.3s;
+      text-transform: uppercase;
+    }
+    .start-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: #6AFFCF;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      z-index: 0;
+    }
+    .start-btn:hover::before { transform: translateX(0); }
+    .start-btn:hover { color: #060610; box-shadow: 0 0 30px rgba(106,255,207,0.4); }
+    .start-btn span { position: relative; z-index: 1; }
+    .start-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* Loading state */
+    .loading-bar {
+      width: 220px;
+      height: 2px;
+      background: #1a1a2e;
+      border-radius: 2px;
+      margin-top: 20px;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .loading-bar.show { opacity: 1; }
+    .loading-fill {
+      height: 100%;
+      background: #6AFFCF;
+      width: 0%;
+      transition: width 0.4s ease;
+      box-shadow: 0 0 8px rgba(106,255,207,0.6);
+    }
+
+    .status-text {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: #4a9e85;
+      letter-spacing: 2px;
+      margin-top: 12px;
+      height: 16px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .status-text.show { opacity: 1; }
+
+    /* Version */
+    .version {
+      position: fixed;
+      bottom: 20px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: #2a2a3e;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="grid"></div>
+  <div class="orb"></div>
+
+  <button class="close-btn" onclick="quitApp()">✕</button>
+
+  <div class="content">
+
+    <div class="shield-wrap">
+      <div class="shield-ring"></div>
+      <div class="shield-ring2"></div>
+      <svg class="shield-svg" viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M45 8L14 20V42C14 60 27.5 76.5 45 82C62.5 76.5 76 60 76 42V20L45 8Z"
+              fill="rgba(106,255,207,0.08)" stroke="#6AFFCF" stroke-width="1.5"/>
+        <path d="M34 45L41 52L57 36" stroke="#6AFFCF" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="logo">SENTINET</div>
+    <div class="tagline">Privacy Shield System</div>
+
+    <div class="checklist">
+      <div class="check-item" id="c1">
+        <div class="check-dot" id="d1"></div>
+        <span>AI Engine Ready</span>
+      </div>
+      <div class="check-item" id="c2">
+        <div class="check-dot" id="d2"></div>
+        <span>Audio Monitor Ready</span>
+      </div>
+      <div class="check-item" id="c3">
+        <div class="check-dot" id="d3"></div>
+        <span>Privacy Browser Ready</span>
+      </div>
+      <div class="check-item" id="c4">
+        <div class="check-dot" id="d4"></div>
+        <span>Virtual Camera Ready</span>
+      </div>
+    </div>
+
+    <button class="start-btn" id="startBtn" onclick="startSentinet()">
+      <span>START</span>
+    </button>
+
+    <div class="loading-bar" id="loadingBar">
+      <div class="loading-fill" id="loadingFill"></div>
+    </div>
+    <div class="status-text" id="statusText">Initializing...</div>
+
+  </div>
+
+  <div class="version">v1.0.0 — SENTINET PRIVACY SHIELD</div>
+
+  <script>
+    const { ipcRenderer } = require('electron')
+
+    // Animate checklist items in on load
+    const items = ['c1','c2','c3','c4']
+    const dots  = ['d1','d2','d3','d4']
+
+    items.forEach(function(id, i) {
+      setTimeout(function() {
+        document.getElementById(id).classList.add('visible')
+        setTimeout(function() {
+          document.getElementById(dots[i]).classList.add('ready')
+        }, 300)
+      }, 300 + i * 200)
+    })
+
+    function quitApp() {
+      ipcRenderer.send('quit-app')
+    }
+
+    function startSentinet() {
+      const btn         = document.getElementById('startBtn')
+      const loadingBar  = document.getElementById('loadingBar')
+      const loadingFill = document.getElementById('loadingFill')
+      const statusText  = document.getElementById('statusText')
+
+      btn.disabled = true
+      loadingBar.classList.add('show')
+      statusText.classList.add('show')
+
+      const steps = [
+        { pct: 20,  msg: 'Starting API server...'      },
+        { pct: 45,  msg: 'Loading YOLO model...'       },
+        { pct: 70,  msg: 'Warming up TensorRT...'      },
+        { pct: 90,  msg: 'Connecting dashboard...'     },
+        { pct: 100, msg: 'Launching Sentinet...'       },
+      ]
+
+      let i = 0
+      function nextStep() {
+        if (i >= steps.length) return
+        loadingFill.style.width = steps[i].pct + '%'
+        statusText.textContent  = steps[i].msg
+        i++
+        if (i < steps.length) setTimeout(nextStep, 500)
+      }
+      nextStep()
+
+      // Tell main.js to start everything
+      ipcRenderer.send('start-sentinet')
+    }
+  </script>
+
+</body>
+</html>

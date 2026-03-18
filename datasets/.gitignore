@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.env
+venv/
+env/
+
+# Model files (too large for GitHub)
+*.pt
+*.engine
+*.onnx
+
+# Node
+sentinet-ui/node_modules/
+
+# Datasets (too large)
+datasets/
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+Desktop.ini
